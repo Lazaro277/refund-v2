@@ -1,5 +1,6 @@
 import axios from "axios";
+import { BASE_URL } from "../baseURL";
 
 export const api = axios.create({
-  baseURL: " https://refund-v2-api.onrender.com",
+  baseURL: BASE_URL,
 });

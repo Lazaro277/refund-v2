@@ -13,6 +13,7 @@ import { Select } from "../components/Select";
 import { Upload } from "../components/Upload";
 import { Button } from "../components/Button";
 import { formatCurrency } from "../utils/formatCurrency";
+import { BASE_URL } from "../baseURL";
 
 const refundSchema = z.object({
   name: z
@@ -156,7 +157,7 @@ export function Refund() {
 
       {params.id && fileURL ? (
         <a
-          href={`http://localhost:3333/uploads/${fileURL}`}
+          href={`${BASE_URL}/uploads/${fileURL}`}
           target="_blank"
           className="text-sm text-green-100 font-semibold flex items-center justify-center gap-2 my-6 hover:opacity-70 transition ease-linear"
         >
