@@ -1,28 +1,47 @@
 import { useActionState } from "react";
 import { ZodError, z } from "zod";
+import { AxiosError } from "axios";
+
+import { api } from "../services/api";
+import { useAuth } from "../hooks/useAuth";
 
 import { Input } from "../components/Input";
 import { Button } from "../components/Button";
 
 const signInScheme = z.object({
   email: z.email({ message: "E-mail inválido" }),
-  password: z
-    .string()
-    .trim()
-    .min(6, { message: "Senha deve ter pelo menos 6 dígitos" }),
+  password: z.string().trim().min(1, { message: "Informe a senha" }),
 });
 
 export function SignIn() {
-  const [state, formAction, isLoading] = useActionState(signIn, {
-    email: "",
-    password: "",
-  });
+  const [state, formAction, isLoading] = useActionState(signIn, null);
+
+  const auth = useAuth();
 
   async function signIn(prevState: any, formData: FormData) {
-    const email = formData.get("email");
-    const password = formData.get("password");
+    try {
+      const data = signInScheme.parse({
+        email: formData.get("email"),
+        password: formData.get("password"),
+      });
 
-    return { email, password };
+      const response = await api.post("/sessions", data);
+      auth.save(response.data);
+    } catch (error) {
+      console.log(error);
+
+      if (error instanceof ZodError) {
+        return { message: error.issues[0].message };
+      }
+
+      if (error instanceof AxiosError) {
+        return { message: error.response?.data.message };
+      }
+
+      return {
+        message: "Não foi possível entrar!",
+      };
+    }
   }
   return (
     <form action={formAction} className="w-full flex flex-col gap-4">
@@ -32,7 +51,6 @@ export function SignIn() {
         legend="E-mail"
         type="email"
         placeholder="seu@email.com"
-        defaultValue={String(state?.email)}
       />
       <Input
         name="password"
@@ -40,8 +58,11 @@ export function SignIn() {
         legend="Senha"
         type="password"
         placeholder="123456"
-        defaultValue={String(state?.password)}
       />
+
+      <p className="text-sm text-red-600 text-center my-4 font-medium">
+        {state?.message}
+      </p>
 
       <Button type="submit" isLoading={isLoading}>
         Entrar
