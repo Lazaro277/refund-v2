@@ -18,7 +18,7 @@ export function SignIn() {
 
   const auth = useAuth();
 
-  async function signIn(prevState: any, formData: FormData) {
+  async function signIn(_prevState: any, formData: FormData) {
     try {
       const data = signInScheme.parse({
         email: formData.get("email"),
