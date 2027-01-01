@@ -109,7 +109,33 @@ export function Refund() {
       console.log(error);
 
       if (error instanceof AxiosError) {
-        return alert(error.response?.data.message);
+        const responseData = error.response?.data;
+
+        if (responseData instanceof Blob) {
+          let message = "Não foi possível carregar o comprovante.";
+
+          try {
+            const errorData: unknown = JSON.parse(await responseData.text());
+
+            if (
+              typeof errorData === "object" &&
+              errorData !== null &&
+              "message" in errorData &&
+              typeof errorData.message === "string"
+            ) {
+              message = errorData.message;
+            }
+          } catch {
+            // The API may return a non-JSON error body for file requests.
+          }
+
+          return alert(message);
+        }
+
+        return alert(
+          responseData?.message ??
+            "Não foi possível carregar os detalhes do reembolso.",
+        );
       }
 
       alert("Não foi possível realizar a solicitação!");
