@@ -126,7 +126,7 @@ export function Refund() {
               message = errorData.message;
             }
           } catch {
-            // The API may return a non-JSON error body for file requests.
+            return alert(message);
           }
 
           return alert(message);

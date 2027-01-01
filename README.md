@@ -152,6 +152,7 @@ O frontend consome uma API REST desenvolvida separadamente, responsável pela au
 | GET | `/refunds` | Listagem de solicitações |
 | GET | `/refunds/:id` | Consulta de solicitação |
 | POST | `/uploads` | Envio de comprovante |
+| GET | `/uploads/:filename` | Visualização de comprovante |
 
 A autenticação utiliza token JWT, enviado nas requisições protegidas por meio do cabeçalho `Authorization`.
 
