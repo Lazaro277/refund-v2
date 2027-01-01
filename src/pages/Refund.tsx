@@ -13,7 +13,6 @@ import { Select } from "../components/Select";
 import { Upload } from "../components/Upload";
 import { Button } from "../components/Button";
 import { formatCurrency } from "../utils/formatCurrency";
-import { BASE_URL } from "../baseURL";
 
 const refundSchema = z.object({
   name: z
@@ -35,6 +34,14 @@ export function Refund() {
 
   const navigate = useNavigate();
   const params = useParams<{ id: string }>();
+
+  useEffect(() => {
+    if (!fileURL) {
+      return;
+    }
+
+    return () => URL.revokeObjectURL(fileURL);
+  }, [fileURL]);
 
   async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -92,7 +99,12 @@ export function Refund() {
       setName(data.refund.name);
       setCategory(data.refund.category);
       setAmount(formatCurrency(data.refund.amount));
-      setFileURL(data.refund.filename);
+
+      const fileResponse = await api.get<Blob>(
+        `/uploads/${encodeURIComponent(data.refund.filename)}`,
+        { responseType: "blob" },
+      );
+      setFileURL(URL.createObjectURL(fileResponse.data));
     } catch (error) {
       console.log(error);
 
@@ -157,8 +169,9 @@ export function Refund() {
 
       {params.id && fileURL ? (
         <a
-          href={`${BASE_URL}/uploads/${fileURL}`}
+          href={fileURL}
           target="_blank"
+          rel="noopener noreferrer"
           className="text-sm text-green-100 font-semibold flex items-center justify-center gap-2 my-6 hover:opacity-70 transition ease-linear"
         >
           <img src={fileSvg} alt="Ícone de arquivo" />
